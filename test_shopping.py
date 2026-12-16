@@ -1,9 +1,10 @@
 import pytest
 from shopping import (
     load_data, str_to_float, str_to_int, month_to_number,
-    visitor_type, weekend, revenue, train_model
+    visitor_type, weekend, revenue, train_model, evaluate
     )
 from sklearn.neighbors import KNeighborsClassifier
+import numpy as np
 
 def test_load_data(tmp_path):
     HEADER = (
@@ -86,4 +87,19 @@ def test_train_model():
     # k=1 follows the single nearest point (label 1); k=3 would vote 0.
     assert list(model.predict([[0.9]])) == [1]
     assert list(model.predict([[9]])) == [0]
+
+@pytest.mark.parametrize("labels, predictions, expected", [
+    ([0, 0, 1, 1, 1], [0, 1, 1, 0, 1], (2 / 3, 1 / 2)),  # mixed
+    ([0, 0, 1, 1], [0, 0, 1, 1], (1.0, 1.0)),            # all correct
+    ([0, 0, 1, 1], [1, 1, 0, 0], (0.0, 0.0)),            # all wrong
+    ([0, 0, 1, 1], [1, 1, 1, 1], (1.0, 0.0)),            # always predicts 1
+    ([0, 1, 1, 1], [1, 0, 0, 0], (0.0, 0.0)),            # always predicts the opposite
+    ([0, 0, 1, 1, 1], np.array([0, 1, 1, 0, 1]), (2 / 3, 1 / 2)),  # array, as in main()
+    ])
+def test_evaluate(labels, predictions, expected):
+    sensitivity, specificity = evaluate(labels, predictions)
+    assert sensitivity == pytest.approx(expected[0])
+    assert specificity == pytest.approx(expected[1])
+    assert isinstance(sensitivity, float)
+    assert isinstance(specificity, float)
 

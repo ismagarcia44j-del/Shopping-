@@ -31,7 +31,6 @@ def main():
     print(f"True Positive Rate: {100 * sensitivity:.2f}%")
     print(f"True Negative Rate: {100 * specificity:.2f}%")
 
-
 def load_data(filename):
     """
     Load shopping data from a CSV file `filename` and convert into a list of
@@ -104,7 +103,10 @@ def evaluate(labels, predictions):
     representing the "true negative rate": the proportion of
     actual negative labels that were accurately identified.
     """
-    
+    sensitivity = len([pred for lab, pred in zip(labels,predictions) if lab == 1 and pred == lab])/ sum(labels)
+    specificity = len([pred for lab, pred in zip(labels,predictions) if lab == 0 and pred == lab])/ (len(labels)-sum(labels))
+
+    return (sensitivity, specificity)
 
 def str_to_float(dicti_copy,*args):
     """
